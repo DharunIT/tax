@@ -1,0 +1,44 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container text-center py-5">
+    <h1 class="display-4 fw-bold text-primary mb-4">SmartTax AI<br><small class="text-muted fs-3">Intelligent Tax
+            Assistant for India</small></h1>
+    <p class="lead mb-5">Calculate your Income Tax, GST, and TDS with ease. Get smart AI-driven recommendations to save
+        money.</p>
+
+    <div class="row g-4 py-5">
+        <div class="col-md-4">
+            <div class="card h-100 p-4">
+                <i class="fas fa-calculator feature-icon"></i>
+                <h3 class="h5">Income Tax Calculator</h3>
+                <p>Compare Old vs New Regime and find out which saves you more.</p>
+                <a href="{% url 'calculate_tax' %}" class="btn btn-outline-primary mt-auto">Calculate Now</a>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card h-100 p-4">
+                <i class="fas fa-file-invoice-dollar feature-icon"></i>
+                <h3 class="h5">GST Calculator</h3>
+                <p>Compute Input and Output GST instantly for your business.</p>
+                <a href="{% url 'calculate_gst' %}" class="btn btn-outline-primary mt-auto">Calculate GST</a>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card h-100 p-4">
+                <i class="fas fa-percentage feature-icon"></i>
+                <h3 class="h5">TDS Estimator</h3>
+                <p>Estimate your annual TDS and check for potential refunds.</p>
+                <a href="{% url 'estimate_tds' %}" class="btn btn-outline-primary mt-auto">Estimate TDS</a>
+            </div>
+        </div>
+    </div>
+
+    {% if not user.is_authenticated %}
+    <div class="mt-5">
+        <a href="{% url 'signup' %}" class="btn btn-primary btn-lg px-5 me-3">Get Started</a>
+        <a href="{% url 'login' %}" class="btn btn-outline-secondary btn-lg px-5">Login</a>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

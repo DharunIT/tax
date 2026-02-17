@@ -1,0 +1,62 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <h2 class="mb-4 text-center">GST Calculator</h2>
+        <div class="card shadow">
+            <div class="card-body">
+                <form method="post">
+                    {% csrf_token %}
+                    <div class="mb-3">
+                        <label for="id_total_sales" class="form-label">Total Sales (₹)</label>
+                        {{ form.total_sales }}
+                    </div>
+                    <div class="mb-3">
+                        <label for="id_gst_rate" class="form-label">GST Rate (%)</label>
+                        {{ form.gst_rate }}
+                    </div>
+                    <div class="mb-3">
+                        <label for="id_total_purchases" class="form-label">Total Purchases (₹)</label>
+                        {{ form.total_purchases }}
+                    </div>
+                    <button type="submit" class="btn btn-success w-100">Calculate GST</button>
+                </form>
+            </div>
+        </div>
+
+        {% if result %}
+        <div class="card mt-4 border-success">
+            <div class="card-header bg-success text-white">
+                <h4 class="mb-0">GST Breakdown</h4>
+            </div>
+            <div class="card-body">
+                <div class="row g-3">
+                    <div class="col-md-4">
+                        <div class="alert alert-secondary text-center h-100">
+                            <h5>Output GST</h5>
+                            <p class="display-6">₹{{ result.output_gst|floatformat:2 }}</p>
+                            <small>(On Sales)</small>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="alert alert-info text-center h-100">
+                            <h5>Input GST</h5>
+                            <p class="display-6">₹{{ result.input_gst|floatformat:2 }}</p>
+                            <small>(Credit from Purchases)</small>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="alert alert-primary text-center h-100">
+                            <h5>Net Payable</h5>
+                            <p class="display-6">₹{{ result.net_gst_payable|floatformat:2 }}</p>
+                            <small>(Before Due Date)</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

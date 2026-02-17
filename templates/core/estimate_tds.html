@@ -1,0 +1,66 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <h2 class="mb-4 text-center">TDS Estimator</h2>
+        <div class="card shadow">
+            <div class="card-body">
+                <form method="post">
+                    {% csrf_token %}
+                    <div class="mb-3">
+                        <label for="id_monthly_salary" class="form-label">Monthly Salary (₹)</label>
+                        {{ form.monthly_salary }}
+                    </div>
+                    <div class="mb-3">
+                        <label for="id_monthly_tds" class="form-label">Monthly TDS Deducted (₹)</label>
+                        {{ form.monthly_tds }}
+                    </div>
+                    <button type="submit" class="btn btn-warning w-100">Estimate TDS</button>
+                </form>
+            </div>
+        </div>
+
+        {% if result %}
+        <div class="card mt-4 border-warning">
+            <div class="card-header bg-warning text-dark">
+                <h4 class="mb-0">TDS Estimation</h4>
+            </div>
+            <div class="card-body">
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <div class="p-3 border rounded bg-light">
+                            <h5>Annual Salary</h5>
+                            <p class="h4">₹{{
+                                result.monthly_salary|add:result.monthly_salary|add:result.monthly_salary|add:result.monthly_salary|add:result.monthly_salary|add:result.monthly_salary|add:result.monthly_salary|add:result.monthly_salary|add:result.monthly_salary|add:result.monthly_salary|add:result.monthly_salary|add:result.monthly_salary|floatformat:2
+                                }}</p>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="p-3 border rounded bg-light">
+                            <h5>Total TDS Paid</h5>
+                            <p class="h4">₹{{ result.annual_tds|floatformat:2 }}</p>
+                        </div>
+                    </div>
+
+                    <div class="col-12 mt-4 text-center">
+                        {% if result.expected_refund_or_balance < 0 %} <div class="alert alert-success">
+                            <h3><i class="fas fa-check-circle me-2"></i>Refund Expected</h3>
+                            <p class="display-4">₹{{ result.expected_refund_or_balance|floatformat:2|slice:"1:" }}</p>
+                            <p>You have paid more tax than required!</p>
+                    </div>
+                    {% else %}
+                    <div class="alert alert-danger">
+                        <h3><i class="fas fa-exclamation-triangle me-2"></i>Balance Tax Payable</h3>
+                        <p class="display-4">₹{{ result.expected_refund_or_balance|floatformat:2 }}</p>
+                        <p>Plan to pay this before filing your ITR.</p>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+</div>
+</div>
+{% endblock %}

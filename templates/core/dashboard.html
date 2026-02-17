@@ -1,0 +1,137 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-12 mb-4 d-flex justify-content-between align-items-center">
+        <h2 class="mb-0">Welcome back, {{ user.username }}!</h2>
+        <button onclick="window.print()" class="btn btn-outline-secondary no-print"><i
+                class="fas fa-print me-2"></i>Print Summary</button>
+    </div>
+
+    <!-- Recommendations -->
+    <div class="col-md-12 mb-4">
+        <div class="card bg-info bg-opacity-10 border-info">
+            <div class="card-body">
+                <h5 class="card-title text-info"><i class="fas fa-robot me-2"></i>AI Recommendations</h5>
+                {% if recommendations %}
+                <ul class="list-group list-group-flush bg-transparent">
+                    {% for rec in recommendations %}
+                    <li class="list-group-item bg-transparent"><i class="fas fa-check-circle text-success me-2"></i>{{
+                        rec }}</li>
+                    {% endfor %}
+                </ul>
+                {% else %}
+                <p class="text-muted mb-0">No specific recommendations yet. Start by calculating your taxes!</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Tax Summary -->
+    <div class="col-md-4 mb-4">
+        <div class="card h-100">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0">Income Tax Summary</h5>
+            </div>
+            <div class="card-body">
+                {% if tax_record %}
+                <p><strong>Annual Income:</strong> ₹{{ tax_record.annual_income }}</p>
+                <p><strong>Old Regime Tax:</strong> ₹{{ tax_record.tax_old_regime }}</p>
+                <p><strong>New Regime Tax:</strong> ₹{{ tax_record.tax_new_regime }}</p>
+                <hr>
+                <p class="text-muted small">Comparison:</p>
+                <canvas id="taxChart"></canvas>
+                {% else %}
+                <p class="text-muted">No tax calculations found.</p>
+                <a href="{% url 'calculate_tax' %}" class="btn btn-sm btn-primary mt-2">Calculate Now</a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- GST Summary -->
+    <div class="col-md-4 mb-4">
+        <div class="card h-100">
+            <div class="card-header bg-success text-white">
+                <h5 class="mb-0">GST Summary</h5>
+            </div>
+            <div class="card-body">
+                {% if gst_record %}
+                <p><strong>Total Sales:</strong> ₹{{ gst_record.total_sales }}</p>
+                <p><strong>Output GST:</strong> ₹{{ gst_record.output_gst }}</p>
+                <p><strong>Input GST:</strong> ₹{{ gst_record.input_gst }}</p>
+                <h5 class="mt-3">Net Payable: ₹{{ gst_record.net_gst_payable }}</h5>
+                {% else %}
+                <p class="text-muted">No GST records found.</p>
+                <a href="{% url 'calculate_gst' %}" class="btn btn-sm btn-success mt-2">Calculate GST</a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- TDS Summary -->
+    <div class="col-md-4 mb-4">
+        <div class="card h-100">
+            <div class="card-header bg-warning text-dark">
+                <h5 class="mb-0">TDS Summary</h5>
+            </div>
+            <div class="card-body">
+                {% if tds_record %}
+                <p><strong>Monthly Salary:</strong> ₹{{ tds_record.monthly_salary }}</p>
+                <p><strong>Annual TDS Deducted:</strong> ₹{{ tds_record.annual_tds }}</p>
+                <hr>
+                {% if tds_record.expected_refund_or_balance < 0 %} <h5 class="text-success">Refund Expected: ₹{{
+                    tds_record.expected_refund_or_balance|abs }}</h5>
+                    {% else %}
+                    <h5 class="text-danger">Balance Tax to Pay: ₹{{ tds_record.expected_refund_or_balance }}</h5>
+                    {% endif %}
+                    {% else %}
+                    <p class="text-muted">No TDS estimates found.</p>
+                    <a href="{% url 'estimate_tds' %}" class="btn btn-sm btn-warning mt-2">Estimate TDS</a>
+                    {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+{% if tax_record %}
+<script>
+    const ctx = document.getElementById('taxChart').getContext('2d');
+    new Chart(ctx, {
+        type: 'bar',
+        data: {
+            labels: ['Old Regime', 'New Regime'],
+            datasets: [{
+                label: 'Tax Liability (₹)',
+                data: [Number("{{ tax_record.tax_old_regime }}"), Number("{{ tax_record.tax_new_regime }}")],
+                backgroundColor: [
+                    'rgba(54, 162, 235, 0.6)',
+                    'rgba(75, 192, 192, 0.6)'
+                ],
+                borderColor: [
+                    'rgba(54, 162, 235, 1)',
+                    'rgba(75, 192, 192, 1)'
+                ],
+                borderWidth: 1
+            }]
+        },
+        options: {
+            scales: {
+                y: {
+                    beginAtZero: true
+                }
+            },
+            responsive: true,
+            plugins: {
+                legend: {
+                    display: false
+                }
+            }
+        }
+    });
+</script>
+{% endif %}
+{% endblock %}

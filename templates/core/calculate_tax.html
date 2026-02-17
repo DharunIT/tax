@@ -1,0 +1,113 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8">
+        <h2 class="mb-4 text-center">Income Tax Calculator (India)</h2>
+        <div class="card shadow">
+            <div class="card-body">
+                <form method="post">
+                    {% csrf_token %}
+                    <div class="mb-3">
+                        <label for="id_annual_income" class="form-label">Annual Income (₹)</label>
+                        {{ form.annual_income }}
+                    </div>
+                    <div class="mb-3">
+                        <label for="id_deduction_80c" class="form-label">80C Deduction (Max 1.5L)</label>
+                        {{ form.deduction_80c }}
+                    </div>
+                    <div class="mb-3">
+                        <label for="id_deduction_80d" class="form-label">80D Deduction (Medical)</label>
+                        {{ form.deduction_80d }}
+                    </div>
+                    <div class="mb-3">
+                        <label for="id_other_deductions" class="form-label">Other Deductions</label>
+                        {{ form.other_deductions }}
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100">Calculate Tax</button>
+                </form>
+            </div>
+        </div>
+
+        {% if result %}
+        <div class="card mt-4 shadow border-success">
+            <div class="card-header bg-success text-white">
+                <h4 class="mb-0">Calculation Result</h4>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6 border-end">
+                        <h5 class="text-secondary">Old Regime</h5>
+                        <p class="display-6">₹{{ result.tax_old_regime|floatformat:2 }}</p>
+                    </div>
+                    <div class="col-md-6">
+                        <h5 class="text-primary">New Regime</h5>
+                        <p class="display-6">₹{{ result.tax_new_regime|floatformat:2 }}</p>
+                    </div>
+                </div>
+                <hr>
+                {% if result.tax_new_regime < result.tax_old_regime %} <div class="alert alert-success mt-3">
+                    <i class="fas fa-thumbs-up me-2"></i><strong>Recommendation:</strong> The New Regime saves you ₹{{
+                    result.tax_old_regime|add:"-"|add:result.tax_new_regime|floatformat:2 }}!
+            </div>
+            {% else %}
+            <div class="alert alert-info mt-3">
+                <i class="fas fa-thumbs-up me-2"></i><strong>Recommendation:</strong> The Old Regime is better for you.
+                You save ₹{{ result.tax_new_regime|add:"-"|add:result.tax_old_regime|floatformat:2 }}.
+            </div>
+            {% endif %}
+
+            <div class="mt-4">
+                <canvas id="resultChart"></canvas>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+</div>
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+{% if result %}
+<script>
+    const ctx = document.getElementById('resultChart').getContext('2d');
+    new Chart(ctx, {
+        type: 'bar',
+        data: {
+            labels: ['Old Regime', 'New Regime'],
+            datasets: [{
+                label: 'Tax Liability (₹)',
+                data: [Number("{{ result.tax_old_regime }}"), Number("{{ result.tax_new_regime }}")],
+                backgroundColor: [
+                    'rgba(108, 117, 125, 0.6)',
+                    'rgba(13, 110, 253, 0.6)'
+                ],
+                borderColor: [
+                    'rgba(108, 117, 125, 1)',
+                    'rgba(13, 110, 253, 1)'
+                ],
+                borderWidth: 1
+            }]
+        },
+        options: {
+            scales: {
+                y: {
+                    beginAtZero: true
+                }
+            },
+            responsive: true,
+            plugins: {
+                legend: {
+                    display: false
+                },
+                title: {
+                    display: true,
+                    text: 'Tax Regime Comparison'
+                }
+            }
+        }
+    });
+</script>
+{% endif %}
+{% endblock %}
